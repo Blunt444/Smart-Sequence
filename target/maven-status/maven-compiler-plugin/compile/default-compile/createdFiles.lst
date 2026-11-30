@@ -1,5 +1,9 @@
+com\sequence\Player.class
+module-info.class
+com\sequence\Deck.class
 com\sequence\Card$Rank.class
 com\sequence\Card.class
-module-info.class
+com\sequence\Player$Team.class
 com\sequence\App.class
+com\sequence\Board.class
 com\sequence\Card$Suit.class
