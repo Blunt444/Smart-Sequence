@@ -38,4 +38,8 @@ public class Player {
         hand.remove(idx);
     }
 
+    public void removeCardFromHand(Card card){
+        hand.remove(card);
+    }
+
 }

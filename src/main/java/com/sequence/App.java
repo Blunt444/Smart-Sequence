@@ -23,12 +23,16 @@ public class App extends Application {
 
     private Timeline turnTimer;
     private int secondsLeft;
-    private final Label timerLabel = new Label();
     private int iteration = 0;
     private final List<Player> players = new ArrayList<>();
     private final Deck deck = new Deck();
     private Player currentPlayer;
     private Card lockedCard;
+    private boolean isCardDrawed = false;
+
+    private Label playerName = new Label();
+    private Label playerTeam = new Label();
+    private final Label timerLabel = new Label();
 
     @Override
     public void start(Stage stage) {
@@ -58,24 +62,6 @@ public class App extends Application {
         stage.show();
 
         StackPane header = new StackPane();
-        root.setTop(header);
-
-        nextTurn(header, root);
-
-    }
-
-    private void nextTurn(StackPane header, BorderPane root) {
-
-        int currentPlayerIdx = iteration % players.size();
-        currentPlayer = getCurrentPlayer(currentPlayerIdx);
-
-        GridPane grid = createHandView(currentPlayer.getHand());
-
-        Label playerName = new Label("Player Name : " + currentPlayer.getName());
-        playerName.setId("playerName");
-        Label playerTeam = new Label("Player Team : " + currentPlayer.getTeam().toString());
-        playerTeam.setId("playerTeam");
-        timerLabel.setId("timer");
 
         StackPane.setMargin(playerName, new Insets(0, 0, 0, 10));
         StackPane.setMargin(playerTeam, new Insets(0, 10, 0, 0));
@@ -85,9 +71,28 @@ public class App extends Application {
         StackPane.setAlignment(playerTeam, Pos.TOP_RIGHT);
 
         header.getChildren().setAll(playerName, timerLabel, playerTeam);
+        root.setTop(header);
+
+        nextTurn(root);
+
+    }
+
+    private void nextTurn(BorderPane root) {
+
+        int currentPlayerIdx = iteration % players.size();
+        currentPlayer = getCurrentPlayer(currentPlayerIdx);
+
+        lockedCard = null;
+        isCardDrawed = false;
+
+        GridPane grid = createHandView();
+        createDeckView(root);
+
+        playerName.setText("Player Name : " + currentPlayer.getName());
+        playerTeam.setText("Player Team : " + currentPlayer.getTeam().toString());
 
         root.setBottom(grid);
-        startTurnTimer(header, root);
+        startTurnTimer(root);
         iteration++;
     }
 
@@ -95,7 +100,26 @@ public class App extends Application {
         return players.get(currentPlayerIdx);
     }
 
-    private void startTurnTimer(StackPane header, BorderPane root) {
+    private void createDeckView(BorderPane root) {
+        Label label = new Label(deck.isDeckEmpty() ? "Empty" : "Draw");
+        StackPane cell = new StackPane(label);
+        cell.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2 && !isCardDrawed && currentPlayer.getHand().size() < 6) {
+                isCardDrawed = true;
+                label.setText(deck.isDeckEmpty() ? "Empty" : "Draw");
+                currentPlayer.addCardToHand(deck.draw());
+                nextTurn(root);
+            }
+        });
+
+        cell.setPrefSize(60, 70);
+        cell.setMaxSize(60, 70);
+        cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
+        BorderPane.setAlignment(cell, Pos.CENTER);
+        root.setLeft(cell);
+    }
+
+    private void startTurnTimer(BorderPane root) {
         stopTurnTimer();
         secondsLeft = 30;
         timerLabel.setText("Time Left " + secondsLeft + "s");
@@ -105,7 +129,7 @@ public class App extends Application {
             timerLabel.setText("Time Left " + secondsLeft + "s");
 
             if (secondsLeft == 0) {
-                nextTurn(header, root);
+                nextTurn(root);
             }
         }));
 
@@ -119,13 +143,13 @@ public class App extends Application {
         }
     }
 
-    private GridPane createHandView(List<Card> hand) {
+    private GridPane createHandView() {
         GridPane grid = new GridPane();
         grid.setHgap(4);
         grid.setAlignment(Pos.CENTER);
 
         int col = 0;
-        for (Card card : hand) {
+        for (Card card : currentPlayer.getHand()) {
             Label label = new Label(card.toString());
             StackPane stackPane = new StackPane(label);
             stackPane.setPrefSize(60, 70);
@@ -134,8 +158,8 @@ public class App extends Application {
             stackPane.setOnMouseClicked(e -> {
                 if (e.getClickCount() == 2) {
 
-                    if(lockedCard != null){
-                        for(Node node : grid.getChildren()){
+                    if (lockedCard != null) {
+                        for (Node node : grid.getChildren()) {
                             StackPane sp = (StackPane) node;
                             sp.setStyle("-fx-background-color: white; -fx-border-color: black;");
                         }
@@ -164,6 +188,19 @@ public class App extends Application {
                 Label label = new Label(card == null ? "FREE" : card.toString());
 
                 StackPane cell = new StackPane(label);
+
+                cell.setOnMouseClicked(e -> {
+                    if (e.getClickCount() == 2 && lockedCard != null) {
+                        System.out.println("Board box cliced " + label);
+                        if (card.toString().equals(lockedCard.toString())) {
+                            System.out.println("match");
+                            currentPlayer.removeCardFromHand(lockedCard);
+                            createHandView();
+                        }
+
+                    }
+                });
+
                 cell.setPrefSize(60, 70);
                 cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
                 grid.add(cell, col, row);

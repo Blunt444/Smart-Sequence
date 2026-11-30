@@ -24,4 +24,8 @@ public class Deck {
     public Card draw() {
         return cards.isEmpty() ? null : cards.remove(cards.size() - 1);
     }
+
+    public boolean isDeckEmpty(){
+        return cards.isEmpty();
+    }
 }
