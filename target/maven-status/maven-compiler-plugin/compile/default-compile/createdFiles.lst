@@ -1,2 +1,5 @@
+com\sequence\Card$Rank.class
+com\sequence\Card.class
 module-info.class
 com\sequence\App.class
+com\sequence\Card$Suit.class
