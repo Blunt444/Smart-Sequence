@@ -208,64 +208,129 @@ public class App extends Application {
 
     private void checkForMatch(int row, int col, String teamCode) {
 
-        boolean isMatch = true;
+        // boolean isMatch = true;
+        // if (row - 5 >= 0) {
+        //     for (int left = row; left >= 0; left--) {
+        //         if (!teamCode.equals(board.getTeamCode(left, col))) {
+        //             isMatch = false;
+        //         }
+        //     }
+        //     if (isMatch) {
+        //         incrementMatchCount(teamCode);
+        //     }
+        // }
+        // isMatch = true;
+        // if (row + 5 < 10) {
+        //     for (int right = row; right < 10; right++) {
+        //         if (!teamCode.equals(board.getTeamCode(right, col))) {
+        //             isMatch = false;
+        //         }
+        //     }
+        //     if (isMatch) {
+        //         incrementMatchCount(teamCode);
+        //     }
+        // }
+        // isMatch = true;
+        // if (col - 5 >= 0) {
+        //     for (int top = col; top >= 0; top--) {
+        //         if (!teamCode.equals(board.getTeamCode(row, top))) {
+        //             isMatch = false;
+        //         }
+        //     }
+        //     if (isMatch) {
+        //         incrementMatchCount(teamCode);
+        //     }
+        // }
+        // isMatch = true;
+        // if (col + 5 < 10) {
+        //     for (int bottom = col; bottom < 10; bottom++) {
+        //         if (!teamCode.equals(board.getTeamCode(row, bottom))) {
+        //             isMatch = false;
+        //         }
+        //     }
+        //     if (isMatch) {
+        //         incrementMatchCount(teamCode);
+        //     }
+        // }
+        // isMatch = true;
+        // if()
+        int leftCount = 0;
+        int rightCount = 0;
 
-        if (row - 5 >= 0) {
-            for (int left = row; left >= 0; left--) {
-                if (!teamCode.equals(board.getTeamCode(left, col))) {
-                    isMatch = false;
-                }
-            }
-            if (isMatch) {
-                incrementMatchCount(teamCode);
-            }
+        for (int left = row - 1; left >= 0 && isTeam(left, col, teamCode); left--) {
+            leftCount++;
         }
 
-        isMatch = true;
-
-        if (row + 5 < 10) {
-            for (int right = row; right < 10; right++) {
-                if (!teamCode.equals(board.getTeamCode(right, col))) {
-                    isMatch = false;
-                }
-            }
-            if (isMatch) {
-                incrementMatchCount(teamCode);
-            }
+        for (int right = row + 1; right < 10 && isTeam(right, col, teamCode); right++) {
+            rightCount++;
         }
 
-        isMatch = true;
+        score(leftCount, rightCount, teamCode);
 
-        if (col - 5 >= 0) {
-            for (int top = col; top >= 0; top--) {
-                if (!teamCode.equals(board.getTeamCode(row, top))) {
-                    isMatch = false;
-                }
-            }
-            if (isMatch) {
-                incrementMatchCount(teamCode);
-            }
+        int topCount = 0;
+        int bottomCount = 0;
+
+        for (int top = col; top >= 0 && isTeam(row, top, teamCode); top--) {
+            topCount++;
         }
 
-        isMatch = true;
-
-        if (col + 5 < 10) {
-            for (int bottom = col; bottom < 10; bottom++) {
-                if (!teamCode.equals(board.getTeamCode(row, bottom))) {
-                    isMatch = false;
-                }
-            }
-            if (isMatch) {
-                incrementMatchCount(teamCode);
-            }
+        for (int bottom = col; bottom < 10 && isTeam(row, bottom, teamCode); bottom++) {
+            bottomCount++;
         }
+        score(topCount, bottomCount, teamCode);
+
+        int a = 0;
+        int b = 0;
+
+        for (int i = 1; row - i >= 0 && col - i >= 0 && isTeam(row - i, col - i, teamCode); i++) {
+            a++;
+        }
+        for (int i = 1; row + i < 10 && col - i < 10 && isTeam(row + i, col - i, teamCode); i++) {
+            b++;
+        }
+
+        score(a, b, teamCode);
+
+        int c = 0;
+        int d = 0;
+
+        for (int i = 1; row + i < 10 && col - i >= 0 && isTeam(row + i, col - i, teamCode); i++) {
+            c++;
+        }
+        for (int i = 1; row - i >= 0 && col + i < 10 && isTeam(row - i, col + i, teamCode); i++) {
+            d++;
+        }
+
+        score(c, d, teamCode);
+
     }
 
-    private void incrementMatchCount(String teamCode) {
-        matches.put(teamCode, matches.getOrDefault(teamCode, 0) + 1);
+    private boolean isTeam(int row, int col, String teamCode) {
+        return board.isCorner(row, col) || teamCode.equals(board.getTeamCode(row, col));
+    }
+
+    private void incrementMatchCount(String teamCode, int amount) {
+        matches.put(teamCode, matches.getOrDefault(teamCode, 0) + amount);
         if (matches.getOrDefault(teamCode, 0) == 2) {
             System.out.println("Team Won " + teamCode);
         }
+    }
+
+    private void score(int side1, int side2, String teamCode) {
+        int gained = lines(side1 + side2 + 1) - lines(side1) - lines(side2);
+        if (gained > 0) {
+            incrementMatchCount(teamCode, gained);
+        }
+    }
+
+    private int lines(int length) {
+        if (length >= 9) {
+            return 2;
+        }
+        if (length >= 5) {
+            return 1;
+        }
+        return 0;
     }
 
     private GridPane createBoardView(Board board, BorderPane root) {
