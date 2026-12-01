@@ -42,4 +42,8 @@ public class Player {
         hand.remove(card);
     }
 
+    public Card getCard(int idx){
+        return hand.get(idx);
+    }
+
 }

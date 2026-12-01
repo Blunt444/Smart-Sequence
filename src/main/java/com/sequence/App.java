@@ -12,6 +12,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -33,8 +34,10 @@ public class App extends Application {
     private Board board = new Board();
     private Player currentPlayer;
     private Card lockedCard;
+    private int lockedCardColIdx = -1;
     private boolean isCardDrawed = false;
     private boolean isMarkerPlaced = false;
+    private boolean isDeadCardSwapped = false;
 
     private Label playerName = new Label();
     private Label playerTeam = new Label();
@@ -44,12 +47,15 @@ public class App extends Application {
 
     private Map<String, Integer> matches = new HashMap<>();
 
+    private boolean gameOver = false;
+
     @Override
     public void start(Stage stage) {
 
         board.createBoard();
         deck.generateDeck();
         players.clear();
+        gameOver = false;
 
         for (int i = 0; i < 4; i++) {
             Player player = new Player(String.valueOf(i + 1), i % 2 == 0 ? Player.Team.BLUE : Player.Team.RED);
@@ -87,22 +93,59 @@ public class App extends Application {
 
     }
 
+    private void swapDeadCard(int idx) {
+        if (!isCardDead(currentPlayer.getCard(idx))) {
+            return;
+        }
+        currentPlayer.removeCardFromHand(idx);
+        currentPlayer.addCardToHand(deck.draw());
+        isDeadCardSwapped = true;
+        highlightCardInBoard(null);
+        root.setBottom(createHandView());
+    }
+
+    private boolean isCardDead(Card card) {
+        GridPane grid = (GridPane) root.getCenter();
+        String cardLabel = card.toString();
+        int occupiedCount = 0;
+
+        for (Node node : grid.getChildren()) {
+            StackPane cell = (StackPane) node;
+            Label label = (Label) cell.getChildren().get(0);
+
+            if (cardLabel.equals(label.getText()) && cell.getChildren().size() > 1) {
+                occupiedCount++;
+            }
+        }
+
+        if (occupiedCount == 2) {
+            return true;
+        }
+        return false;
+    }
+
     private void nextTurn() {
+
+        if (gameOver) {
+            return;
+        }
 
         int currentPlayerIdx = iteration % players.size();
         currentPlayer = getCurrentPlayer(currentPlayerIdx);
 
         lockedCard = null;
+        lockedCardColIdx = -1;
         isCardDrawed = false;
         isMarkerPlaced = false;
+        isDeadCardSwapped = false;
+        highlightCardInBoard(null);
 
-        GridPane grid = createHandView();
-        createDeckView(root);
+        root.setBottom(createHandView());
+        createDeckView();
 
         playerName.setText("Player Name : " + currentPlayer.getName());
         playerTeam.setText("Player Team : " + currentPlayer.getTeam().toString());
 
-        root.setBottom(grid);
         startTurnTimer();
         iteration++;
     }
@@ -111,11 +154,11 @@ public class App extends Application {
         return players.get(currentPlayerIdx);
     }
 
-    private void createDeckView(BorderPane root) {
+    private void createDeckView() {
         Label label = new Label(deck.isDeckEmpty() ? "Empty" : "Draw");
         StackPane cell = new StackPane(label);
         cell.setOnMouseClicked(e -> {
-            if (e.getClickCount() == 2 && isMarkerPlaced && !isCardDrawed && currentPlayer.getHand().size() < 6) {
+            if (e.getClickCount() == 2 && isMarkerPlaced && !isCardDrawed && currentPlayer.getHand().size() < 6 && !deck.isDeckEmpty()) {
                 isCardDrawed = true;
                 label.setText(deck.isDeckEmpty() ? "Empty" : "Draw");
                 currentPlayer.addCardToHand(deck.draw());
@@ -167,7 +210,7 @@ public class App extends Application {
             stackPane.setStyle("-fx-background-color: white; -fx-border-color: black;");
 
             stackPane.setOnMouseClicked(e -> {
-                if (e.getClickCount() == 2) {
+                if (e.getClickCount() == 2 && !gameOver) {
 
                     if (lockedCard != null) {
                         for (Node node : grid.getChildren()) {
@@ -177,8 +220,12 @@ public class App extends Application {
                     }
 
                     lockedCard = card;
+                    lockedCardColIdx = GridPane.getColumnIndex(stackPane);
                     stackPane.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
                     highlightCardInBoard(lockedCard);
+                }
+                if (e.getClickCount() == 3 && !isDeadCardSwapped) {
+                    swapDeadCard(GridPane.getColumnIndex(stackPane));
                 }
             });
 
@@ -197,7 +244,7 @@ public class App extends Application {
             for (Node childNode : ((StackPane) node).getChildren()) {
                 if (childNode instanceof Label) {
                     Label textLabel = (Label) childNode;
-                    if (textLabel.getText().equals(target.toString())) {
+                    if (target != null && textLabel.getText().equals(target.toString())) {
                         node.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
                     }
                 }
@@ -224,11 +271,11 @@ public class App extends Application {
         int topCount = 0;
         int bottomCount = 0;
 
-        for (int top = col; top >= 0 && isTeam(row, top, teamCode); top--) {
+        for (int top = col - 1; top >= 0 && isTeam(row, top, teamCode); top--) {
             topCount++;
         }
 
-        for (int bottom = col; bottom < 10 && isTeam(row, bottom, teamCode); bottom++) {
+        for (int bottom = col + 1; bottom < 10 && isTeam(row, bottom, teamCode); bottom++) {
             bottomCount++;
         }
         score(topCount, bottomCount, teamCode);
@@ -239,7 +286,7 @@ public class App extends Application {
         for (int i = 1; row - i >= 0 && col - i >= 0 && isTeam(row - i, col - i, teamCode); i++) {
             a++;
         }
-        for (int i = 1; row + i < 10 && col - i < 10 && isTeam(row + i, col - i, teamCode); i++) {
+        for (int i = 1; row + i < 10 && col + i < 10 && isTeam(row + i, col + i, teamCode); i++) {
             b++;
         }
 
@@ -265,7 +312,10 @@ public class App extends Application {
 
     private void incrementMatchCount(String teamCode, int amount) {
         matches.put(teamCode, matches.getOrDefault(teamCode, 0) + amount);
-        if (matches.getOrDefault(teamCode, 0) == 2) {
+        if (matches.getOrDefault(teamCode, 0) >= 2 && !gameOver) {
+            gameOver = true;
+            stopTurnTimer();
+            new Alert(Alert.AlertType.INFORMATION, teamCode + " team wins!").show();
             System.out.println("Team Won " + teamCode);
         }
     }
@@ -301,21 +351,47 @@ public class App extends Application {
                 StackPane cell = new StackPane(label);
 
                 cell.setOnMouseClicked(e -> {
-                    if (e.getClickCount() == 2 && lockedCard != null && !isMarkerPlaced) {
+                    if (e.getClickCount() == 2 && lockedCard != null && !isMarkerPlaced && !gameOver) {
+
                         System.out.println("Board box cliced " + label);
-                        if (card.toString().equals(lockedCard.toString())) {
+
+                        Color color = currentPlayer.getTeam() == Player.Team.RED ? Color.rgb(220, 40, 40, 0.5) : Color.rgb(40, 80, 220, 0.5);
+                        Circle chip = new Circle(20, color);
+
+                        int rowIdx = GridPane.getRowIndex(cell);
+                        int colIdx = GridPane.getColumnIndex(cell);
+                        String teamCode = currentPlayer.getTeam().toString();
+                        String owner = board.getTeamCode(rowIdx, colIdx);
+
+                        boolean isJack = lockedCard.rank() == Card.Rank.JACK;
+                        boolean twoEyed = isJack && (lockedCard.suit() == Card.Suit.CLUBS || lockedCard.suit() == Card.Suit.DIAMONDS);
+                        boolean oneEyed = isJack && !twoEyed;
+
+                        if (!board.isCorner(rowIdx, colIdx) && owner == null && card != null && card.toString().equals(lockedCard.toString())) {
                             System.out.println("match");
+
                             isMarkerPlaced = true;
-                            Color color = currentPlayer.getTeam() == Player.Team.RED ? Color.rgb(220, 40, 40, 0.5) : Color.rgb(40, 80, 220, 0.5);
-                            Circle chip = new Circle(20, color);
-
                             cell.getChildren().add(chip);
-                            currentPlayer.removeCardFromHand(lockedCard);
-                            root.setBottom(createHandView());
-                            board.markCell(GridPane.getRowIndex(cell), GridPane.getColumnIndex(cell), currentPlayer.getTeam().toString());
-                            checkForMatch(GridPane.getRowIndex(cell), GridPane.getColumnIndex(cell), currentPlayer.getTeam().toString());
-                        }
+                            removeLockedCardFromDeck();
+                            board.markCell(rowIdx, colIdx, teamCode);
+                            checkForMatch(rowIdx, colIdx, teamCode);
 
+                        } else if (!board.isCorner(rowIdx, colIdx) && twoEyed && owner == null) {
+
+                            isMarkerPlaced = true;
+                            cell.getChildren().add(chip);
+                            removeLockedCardFromDeck();
+                            board.markCell(rowIdx, colIdx, teamCode);
+                            checkForMatch(rowIdx, colIdx, teamCode);
+
+                        } else if (!board.isCorner(rowIdx, colIdx) && oneEyed) {
+                            if (owner != null && !owner.equals(teamCode) && !isInLine(rowIdx, colIdx, owner)) {
+                                cell.getChildren().removeIf(node -> node instanceof Circle);
+                                board.markCell(rowIdx, colIdx, null);
+                                removeLockedCardFromDeck();
+                                isMarkerPlaced = true;
+                            }
+                        }
                     }
                 });
 
@@ -327,6 +403,35 @@ public class App extends Application {
 
         }
         return grid;
+    }
+
+    private boolean isInLine(int row, int col, String teamCode) {
+        int[][] directions = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+
+        for (int[] d : directions) {
+            int total = 1;
+            for (int sign : new int[]{1, -1}) {
+                int r = row + d[0] * sign;
+                int c = col + d[1] * sign;
+
+                while (r >= 0 && r < 10 && c >= 0 && c < 10 && isTeam(r, c, teamCode)) {
+                    total++;
+                    r += sign * d[0];
+                    c += sign * d[1];
+                }
+            }
+
+            if (total >= 5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void removeLockedCardFromDeck() {
+        currentPlayer.removeCardFromHand(lockedCardColIdx);
+        root.setBottom(createHandView());
+        lockedCard = null;
     }
 
     public static void main(String[] args) {
