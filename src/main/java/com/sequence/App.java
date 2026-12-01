@@ -61,7 +61,7 @@ public class App extends Application {
         }
 
         for (Player.Team team : Player.Team.values()) {
-            matches.put(team, 0);
+            matches.put(team.toString(), 0);
         }
 
         root.setCenter(createBoardView(board, root));
@@ -208,52 +208,6 @@ public class App extends Application {
 
     private void checkForMatch(int row, int col, String teamCode) {
 
-        // boolean isMatch = true;
-        // if (row - 5 >= 0) {
-        //     for (int left = row; left >= 0; left--) {
-        //         if (!teamCode.equals(board.getTeamCode(left, col))) {
-        //             isMatch = false;
-        //         }
-        //     }
-        //     if (isMatch) {
-        //         incrementMatchCount(teamCode);
-        //     }
-        // }
-        // isMatch = true;
-        // if (row + 5 < 10) {
-        //     for (int right = row; right < 10; right++) {
-        //         if (!teamCode.equals(board.getTeamCode(right, col))) {
-        //             isMatch = false;
-        //         }
-        //     }
-        //     if (isMatch) {
-        //         incrementMatchCount(teamCode);
-        //     }
-        // }
-        // isMatch = true;
-        // if (col - 5 >= 0) {
-        //     for (int top = col; top >= 0; top--) {
-        //         if (!teamCode.equals(board.getTeamCode(row, top))) {
-        //             isMatch = false;
-        //         }
-        //     }
-        //     if (isMatch) {
-        //         incrementMatchCount(teamCode);
-        //     }
-        // }
-        // isMatch = true;
-        // if (col + 5 < 10) {
-        //     for (int bottom = col; bottom < 10; bottom++) {
-        //         if (!teamCode.equals(board.getTeamCode(row, bottom))) {
-        //             isMatch = false;
-        //         }
-        //     }
-        //     if (isMatch) {
-        //         incrementMatchCount(teamCode);
-        //     }
-        // }
-        // isMatch = true;
-        // if()
         int leftCount = 0;
         int rightCount = 0;
 
