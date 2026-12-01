@@ -7,6 +7,7 @@ import java.util.List;
 public class Board {
 
     private Card[][] board = new Card[10][10];
+    private String[][] cellStatus = new String[10][10];
 
     public void createBoard() {
         List<Card> cards = createCards();
@@ -27,8 +28,16 @@ public class Board {
         return board[row][col];
     }
 
+    public Card[][] getAllCards(){
+        return board;
+    }
+
     public boolean isCorner(int row, int col) {
         return (row == 0 || row == 9) && (col == 0 || col == 9);
+    }
+
+    public void markCell(int row, int col, String teamCode) {
+        cellStatus[row][col] = teamCode;
     }
 
     public List<Card> createCards() {
