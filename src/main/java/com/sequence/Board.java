@@ -40,6 +40,10 @@ public class Board {
         cellStatus[row][col] = teamCode;
     }
 
+    public String getTeamCode(int row, int col){
+        return cellStatus[row][col];
+    }
+
     public List<Card> createCards() {
 
         List<Card> cards = new ArrayList<>();

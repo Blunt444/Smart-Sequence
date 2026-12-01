@@ -1,7 +1,9 @@
 package com.sequence;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -40,6 +42,8 @@ public class App extends Application {
 
     private BorderPane root = new BorderPane();
 
+    private Map<String, Integer> matches = new HashMap<>();
+
     @Override
     public void start(Stage stage) {
 
@@ -54,6 +58,10 @@ public class App extends Application {
             for (int count = 0; count < 6; count++) {
                 player.addCardToHand(deck.draw());
             }
+        }
+
+        for (Player.Team team : Player.Team.values()) {
+            matches.put(team, 0);
         }
 
         root.setCenter(createBoardView(board, root));
@@ -198,6 +206,68 @@ public class App extends Application {
 
     }
 
+    private void checkForMatch(int row, int col, String teamCode) {
+
+        boolean isMatch = true;
+
+        if (row - 5 >= 0) {
+            for (int left = row; left >= 0; left--) {
+                if (!teamCode.equals(board.getTeamCode(left, col))) {
+                    isMatch = false;
+                }
+            }
+            if (isMatch) {
+                incrementMatchCount(teamCode);
+            }
+        }
+
+        isMatch = true;
+
+        if (row + 5 < 10) {
+            for (int right = row; right < 10; right++) {
+                if (!teamCode.equals(board.getTeamCode(right, col))) {
+                    isMatch = false;
+                }
+            }
+            if (isMatch) {
+                incrementMatchCount(teamCode);
+            }
+        }
+
+        isMatch = true;
+
+        if (col - 5 >= 0) {
+            for (int top = col; top >= 0; top--) {
+                if (!teamCode.equals(board.getTeamCode(row, top))) {
+                    isMatch = false;
+                }
+            }
+            if (isMatch) {
+                incrementMatchCount(teamCode);
+            }
+        }
+
+        isMatch = true;
+
+        if (col + 5 < 10) {
+            for (int bottom = col; bottom < 10; bottom++) {
+                if (!teamCode.equals(board.getTeamCode(row, bottom))) {
+                    isMatch = false;
+                }
+            }
+            if (isMatch) {
+                incrementMatchCount(teamCode);
+            }
+        }
+    }
+
+    private void incrementMatchCount(String teamCode) {
+        matches.put(teamCode, matches.getOrDefault(teamCode, 0) + 1);
+        if (matches.getOrDefault(teamCode, 0) == 2) {
+            System.out.println("Team Won " + teamCode);
+        }
+    }
+
     private GridPane createBoardView(Board board, BorderPane root) {
         GridPane grid = new GridPane();
         grid.setHgap(4);
@@ -217,13 +287,14 @@ public class App extends Application {
                         if (card.toString().equals(lockedCard.toString())) {
                             System.out.println("match");
                             isMarkerPlaced = true;
-                            // board.markCell(row, col, currentPlayer.getTeam().toString());
                             Color color = currentPlayer.getTeam() == Player.Team.RED ? Color.rgb(220, 40, 40, 0.5) : Color.rgb(40, 80, 220, 0.5);
                             Circle chip = new Circle(20, color);
 
                             cell.getChildren().add(chip);
                             currentPlayer.removeCardFromHand(lockedCard);
                             root.setBottom(createHandView());
+                            board.markCell(GridPane.getRowIndex(cell), GridPane.getColumnIndex(cell), currentPlayer.getTeam().toString());
+                            checkForMatch(GridPane.getRowIndex(cell), GridPane.getColumnIndex(cell), currentPlayer.getTeam().toString());
                         }
 
                     }
