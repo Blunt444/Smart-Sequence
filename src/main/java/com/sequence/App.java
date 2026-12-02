@@ -16,13 +16,13 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.ColorAdjust;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
@@ -59,19 +59,68 @@ public class App extends Application {
 
     private static final Font pixel_font = Font.loadFont(App.class.getResourceAsStream("fonts/LowresPixel-Regular.otf"), 16);
 
+    private static final ColorAdjust dullEffect = new ColorAdjust();
+
+    static {
+        dullEffect.setBrightness(-0.3);
+        dullEffect.setSaturation(-0.35);
+    }
+
     private Scene createStartPage() {
-        Label title = new Label("Smart Sequence");
-        title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold;");
 
-        Button startButton = new Button("Start");
-        startButton.setPrefWidth(160);
-        startButton.setOnAction(e -> startGame());
+        Label titleSmart = new Label("Smart");
+        titleSmart.setFont(Font.font(pixel_font.getFamily(), 48));
 
-        Button quitButton = new Button("Quit");
-        quitButton.setPrefWidth(160);
-        quitButton.setOnAction(e -> stage.close());
+        Canvas redCard = Sprites.cardSprite(false, 4, 0, 1);
+        redCard.setRotate(-90);
+        // redCard.setWidth(160);
+        Canvas blueCard = Sprites.cardSprite(false, 4, 4, 1);
+        blueCard.setRotate(-90);
+        // blueCard.setWidth(160);
 
-        VBox box = new VBox(29, title, startButton, quitButton);
+        Group redWrapper = new Group(redCard);
+        Group blueWrapper = new Group(blueCard);
+
+        StackPane start = new StackPane();
+        Label startLabel = new Label("Start");
+        startLabel.setFont(Font.font(pixel_font.getFamily(), 24));
+        start.getChildren().add(blueWrapper);
+        start.getChildren().add(startLabel);
+
+        StackPane quit = new StackPane();
+        Label quitLabel = new Label("Quit");
+        quitLabel.setFont(Font.font(pixel_font.getFamily(), 24));
+        quit.getChildren().add(redWrapper);
+        quit.getChildren().add(quitLabel);
+
+        start.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 1) {
+                startGame();
+            }
+        });
+        quit.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 1) {
+                stage.close();
+            }
+        });
+
+        // hihlight when hovered is remaining
+
+        Label titleSequence = new Label("Sequence");
+        titleSequence.setFont(Font.font(pixel_font.getFamily(), 48));
+
+        VBox title = new VBox(0, titleSmart, titleSequence);
+        title.setAlignment(Pos.CENTER);
+
+        // Button startButton = new Button("Start");
+        // startButton.setFont(Font.font(pixel_font.getFamily(), 36));
+        // startButton.setPrefWidth(160);
+        // startButton.setOnAction(e -> startGame());
+        // Button quitButton = new Button("Quit");
+        // quitButton.setFont(Font.font(pixel_font.getFamily(), 36));
+        // quitButton.setPrefWidth(160);
+        // quitButton.setOnAction(e -> stage.close());
+        VBox box = new VBox(10, title, start, quit);
         box.setAlignment(Pos.CENTER);
 
         return new Scene(box, 900, 720);
@@ -221,7 +270,7 @@ public class App extends Application {
                 cell.getChildren().add(Sprites.cutDeck(49, 215, 1));
             }
         } else {
-            cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
+            cell.getChildren().add(Sprites.cutDeck(144, 356, 1));
         }
 
         cell.setOnMouseClicked(e -> {
@@ -338,20 +387,24 @@ public class App extends Application {
             boolean isFree = label.getText().equals("FREE");
             int r = GridPane.getRowIndex(cell);
             int c = GridPane.getColumnIndex(cell);
+            String owner = board.getTeamCode(r, c);
 
             if (isFree) {
                 continue;
-            };
+            }
 
             // node.setStyle("-fx-background-color: white; -fx-border-color: black;");
             Canvas normalCard = Sprites.card(board.getCard(r, c), 1, false);
+
+            if (owner != null) {
+                normalCard.setEffect(dullEffect);
+            }
+
             cell.getChildren().set(1, normalCard);
 
             if (target == null) {
                 continue;
             }
-
-            String owner = board.getTeamCode(r, c);
 
             boolean empty = (owner == null);
             boolean isEqual = label.getText().equals(target.toString());
@@ -470,9 +523,8 @@ public class App extends Application {
                 StackPane cell = new StackPane(label);
                 if (card != null) {
                     cell.getChildren().add(Sprites.card(card, 1, false));
-                }
-                else{
-                    cell.getChildren().add(Sprites.cardSprite(false,0,14,1));
+                } else {
+                    cell.getChildren().add(Sprites.cardSprite(false, 0, 14, 1));
                 }
 
                 cell.setOnMouseClicked(e -> {
@@ -480,8 +532,15 @@ public class App extends Application {
 
                         System.out.println("Board box cliced " + label);
 
-                        Color color = currentPlayer.getTeam() == Player.Team.RED ? Color.rgb(220, 40, 40, 0.5) : Color.rgb(40, 80, 220, 0.5);
-                        Circle chip = new Circle(20, color);
+                        // Color color = currentPlayer.getTeam() == Player.Team.RED ? Color.rgb(220, 40, 40, 0.5) : Color.rgb(40, 80, 220, 0.5);
+                        // Circle chip = new Circle(20, color);
+                        ImageView chip;
+
+                        if (currentPlayer.getTeam() == Player.Team.RED) {
+                            chip = Sprites.cutChip(0, 18, 1);
+                        } else {
+                            chip = Sprites.cutChip(192, 18, 1);
+                        }
 
                         int rowIdx = GridPane.getRowIndex(cell);
                         int colIdx = GridPane.getColumnIndex(cell);
@@ -496,22 +555,24 @@ public class App extends Application {
                             System.out.println("match");
 
                             isMarkerPlaced = true;
+                            chip.setId("chip");
                             cell.getChildren().add(chip);
-                            removeLockedCardFromDeck();
                             board.markCell(rowIdx, colIdx, teamCode);
+                            removeLockedCardFromDeck();
                             checkForMatch(rowIdx, colIdx, teamCode);
 
                         } else if (!board.isCorner(rowIdx, colIdx) && twoEyed && owner == null) {
 
                             isMarkerPlaced = true;
+                            chip.setId("chip");
                             cell.getChildren().add(chip);
-                            removeLockedCardFromDeck();
                             board.markCell(rowIdx, colIdx, teamCode);
+                            removeLockedCardFromDeck();
                             checkForMatch(rowIdx, colIdx, teamCode);
 
                         } else if (!board.isCorner(rowIdx, colIdx) && oneEyed) {
                             if (owner != null && !owner.equals(teamCode) && !isInLine(rowIdx, colIdx, owner)) {
-                                cell.getChildren().removeIf(node -> node instanceof Circle);
+                                cell.getChildren().removeIf(node -> "chip".equals(node.getId()));
                                 board.markCell(rowIdx, colIdx, null);
                                 removeLockedCardFromDeck();
                                 isMarkerPlaced = true;

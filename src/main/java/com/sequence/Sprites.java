@@ -11,6 +11,8 @@ public class Sprites {
     private static final Image cards = new Image(Sprites.class.getResource("images/cards.png").toExternalForm());
     private static final Image highlightCards = new Image(Sprites.class.getResource("images/highlight.png").toExternalForm());
     private static final Image deck = new Image(Sprites.class.getResource("images/deck.png").toExternalForm());
+    private static final Image chips = new Image(Sprites.class.getResource("images/chip.png").toExternalForm());
+
     private static int w = 48;
     private static int h = 64;
     private static final int rows = (int) (cards.getHeight() / h);
@@ -19,7 +21,7 @@ public class Sprites {
         // double dstW = (highlight ? 96 : w) * scale;
         // double dstH = (highlight ? 128 : h) * scale;
 
-         double dstW = w * scale;
+        double dstW = w * scale;
         double dstH = h * scale;
 
         Canvas canvas = new Canvas(dstW, dstH);
@@ -49,6 +51,17 @@ public class Sprites {
         view.setFitHeight(dh * scale);
         view.setFitWidth(dw * scale);
         view.setSmooth(false);
+
+        return view;
+    }
+
+    public static ImageView cutChip(int x, int y, int scale) {
+        int cw = 32;
+        int ch = 30;
+        ImageView view = new ImageView(chips);
+        view.setViewport(new Rectangle2D(x, y, cw, ch));
+        view.setFitWidth(cw * scale);
+        view.setFitHeight(ch * scale);
 
         return view;
     }
