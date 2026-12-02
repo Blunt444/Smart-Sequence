@@ -145,7 +145,7 @@ public class App extends Application {
     }
 
     private void swapDeadCard(int idx) {
-        if (!isCardDead(currentPlayer.getCard(idx))) {
+        if (!isCardDead(currentPlayer.getCard(idx)) || isMarkerPlaced || gameOver || deck.isDeckEmpty()) {
             return;
         }
         currentPlayer.removeCardFromHand(idx);
@@ -458,6 +458,10 @@ public class App extends Application {
                                 isMarkerPlaced = true;
                             }
                         }
+
+                        if (isMarkerPlaced && deck.isDeckEmpty() && !gameOver) {
+                            nextTurn();
+                        }
                     }
                 });
 
@@ -498,6 +502,7 @@ public class App extends Application {
         currentPlayer.removeCardFromHand(lockedCardColIdx);
         root.setBottom(createHandView());
         lockedCard = null;
+        highlightCardInBoard(null);
     }
 
     public static void main(String[] args) {
