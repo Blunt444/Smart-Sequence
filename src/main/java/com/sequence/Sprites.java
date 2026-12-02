@@ -1,31 +1,44 @@
 package com.sequence;
 
 import javafx.geometry.Rectangle2D;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 public class Sprites {
 
-    private static final Image cards = new Image(Sprites.class.getResource("images/opersze-cards-full.png").toExternalForm());
+    private static final Image cards = new Image(Sprites.class.getResource("images/cards.png").toExternalForm());
+    private static final Image highlightCards = new Image(Sprites.class.getResource("images/highlight.png").toExternalForm());
     private static final Image deck = new Image(Sprites.class.getResource("images/deck.png").toExternalForm());
-    private static int w = 55;
-    private static int h = 77;
+    private static int w = 48;
+    private static int h = 64;
     private static final int rows = (int) (cards.getHeight() / h);
 
-    private static ImageView cardSprite(int row, int col, int variant, int scale) {
-        ImageView view = new ImageView(cards);
-        view.setViewport(new Rectangle2D(col * w * variant, row * h * variant, w, h));
-        view.setFitWidth(w * scale);
-        view.setFitHeight(h * scale);
-        view.setSmooth(false);
-        return view;
+    public static Canvas cardSprite(boolean highlight, int row, int col, int scale) {
+        // double dstW = (highlight ? 96 : w) * scale;
+        // double dstH = (highlight ? 128 : h) * scale;
+
+         double dstW = w * scale;
+        double dstH = h * scale;
+
+        Canvas canvas = new Canvas(dstW, dstH);
+        // view.setViewport(new Rectangle2D(col * w * variant, row * h * variant, w, h));
+        // view.setFitWidth(w * scale);
+        // view.setFitHeight(h * scale);
+        // view.setSmooth(false);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        gc.setImageSmoothing(false);
+        gc.drawImage(highlight ? highlightCards : cards, col * (highlight ? 96 : w), row * (highlight ? 128 : h), (highlight ? 96 : w), (highlight ? 128 : h), 0, 0, dstW, dstH);
+
+        return canvas;
     }
 
-    public static ImageView card(Card card, int variant, int scale) {
+    public static Canvas card(Card card, int scale, boolean highlight) {
         int row = card.suit().ordinal();
         int col = card.rank().ordinal();
 
-        return cardSprite(row, col, variant, scale);
+        return cardSprite(highlight, row, col, scale);
     }
 
     public static ImageView cutDeck(int x, int y, int scale) {

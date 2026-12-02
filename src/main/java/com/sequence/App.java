@@ -13,6 +13,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
@@ -156,7 +157,7 @@ public class App extends Application {
         currentPlayer.addCardToHand(deck.draw());
         isDeadCardSwapped = true;
         highlightCardInBoard(null);
-        root.setBottom(createHandView());
+        createHandView();
     }
 
     private boolean isCardDead(Card card) {
@@ -168,7 +169,7 @@ public class App extends Application {
             StackPane cell = (StackPane) node;
             Label label = (Label) cell.getChildren().get(0);
 
-            if (cardLabel.equals(label.getText()) && cell.getChildren().size() > 1) {
+            if (cardLabel.equals(label.getText()) && cell.getChildren().size() > 2) {
                 occupiedCount++;
             }
         }
@@ -195,24 +196,7 @@ public class App extends Application {
         isDeadCardSwapped = false;
         highlightCardInBoard(null);
 
-        Label handLabel = new Label("Your Deck");
-        handLabel.setRotate(-90);
-        handLabel.setFont(Font.font(pixel_font.getFamily(), 36));
-
-        // double w = handLabel.prefWidth(-1);
-        // double h = handLabel.prefHeight(-1);
-        Group labelWrapper = new Group(handLabel);
-        // labelWrapper.setRotate(-90);
-        // labelWrapper.setMinSize(h,w);
-        // labelWrapper.setPrefSize(h,w);
-        // labelWrapper.setMaxSize(h,w);
-
-        HBox hbox = new HBox(0, labelWrapper, createHandView());
-        hbox.setAlignment(Pos.CENTER);
-        // HBox.setMargin(hbox, new Insets(0,100,0,0));
-        hbox.setTranslateX(-60);
-
-        root.setRight(hbox);
+        createHandView();
         createDeckView();
 
         playerName.setText("Player Name : " + currentPlayer.getName());
@@ -289,7 +273,7 @@ public class App extends Application {
         }
     }
 
-    private GridPane createHandView() {
+    private void createHandView() {
         GridPane grid = new GridPane();
         grid.setVgap(4);
         // GridPane.setMargin(grid, new Insets(0, 100, 0, 0));
@@ -301,7 +285,7 @@ public class App extends Application {
             StackPane stackPane = new StackPane(label);
             stackPane.setPrefSize(60, 70);
             // stackPane.setStyle("-fx-background-color: white; -fx-border-color: black;");
-            stackPane.getChildren().add(Sprites.card(card, 1, 1));
+            stackPane.getChildren().add(Sprites.card(card, 1, false));
 
             stackPane.setOnMouseClicked(e -> {
                 if (e.getClickCount() == 2 && !gameOver) {
@@ -310,23 +294,36 @@ public class App extends Application {
                         for (Node node : grid.getChildren()) {
                             StackPane sp = (StackPane) node;
                             // sp.setStyle("-fx-background-color: white; -fx-border-color: black;");
+                            sp.getChildren().set(1, Sprites.card(currentPlayer.getCard(GridPane.getRowIndex(sp)), 1, false));
                         }
                     }
 
                     lockedCard = card;
                     lockedCardColIdx = GridPane.getRowIndex(stackPane);
+                    stackPane.getChildren().set(1, Sprites.card(currentPlayer.getCard(GridPane.getRowIndex(stackPane)), 1, true));
                     // stackPane.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
                     highlightCardInBoard(lockedCard);
                 }
                 if (e.getClickCount() == 3 && !isDeadCardSwapped) {
-                    swapDeadCard(GridPane.getColumnIndex(stackPane));
+                    swapDeadCard(GridPane.getRowIndex(stackPane));
                 }
             });
 
             grid.add(stackPane, 0, row++);
         }
 
-        return grid;
+        Label handLabel = new Label("Your Deck");
+        handLabel.setRotate(-90);
+        handLabel.setFont(Font.font(pixel_font.getFamily(), 36));
+
+        Group labelWrapper = new Group(handLabel);
+
+        HBox hbox = new HBox(0, labelWrapper, grid);
+        hbox.setAlignment(Pos.CENTER);
+        hbox.setTranslateX(-60);
+
+        root.setRight(hbox);
+
     }
 
     private void highlightCardInBoard(Card target) {
@@ -334,28 +331,41 @@ public class App extends Application {
         GridPane grid = (GridPane) centerNode;
 
         for (Node node : grid.getChildren()) {
+
+            StackPane cell = (StackPane) node;
+            Label label = (Label) cell.getChildren().get(0);
+
+            boolean isFree = label.getText().equals("FREE");
+            int r = GridPane.getRowIndex(cell);
+            int c = GridPane.getColumnIndex(cell);
+
+            if (isFree) {
+                continue;
+            };
+
             // node.setStyle("-fx-background-color: white; -fx-border-color: black;");
+            Canvas normalCard = Sprites.card(board.getCard(r, c), 1, false);
+            cell.getChildren().set(1, normalCard);
+
             if (target == null) {
                 continue;
             }
 
-            StackPane cell = (StackPane) node;
-
-            int r = GridPane.getRowIndex(cell);
-            int c = GridPane.getColumnIndex(cell);
             String owner = board.getTeamCode(r, c);
 
-            Label label = (Label) cell.getChildren().get(0);
-            boolean empty = cell.getChildren().size() == 1;
-            boolean isFree = label.getText().equals("FREE");
+            boolean empty = (owner == null);
             boolean isEqual = label.getText().equals(target.toString());
+            Canvas highlightCard = Sprites.card(board.getCard(r, c), 1, true);
 
             if (isEqual && empty) {
-                cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                // cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                cell.getChildren().set(1, highlightCard);
             } else if (target.isTwoEyed() && empty && !isFree) {
-                cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                // cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                cell.getChildren().set(1, highlightCard);
             } else if (target.isOneEyed() && owner != null && !owner.equals(currentPlayer.getTeam().toString()) && !isInLine(r, c, owner)) {
-                cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                // cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                cell.getChildren().set(1, highlightCard);
             }
         }
     }
@@ -448,8 +458,8 @@ public class App extends Application {
 
     private GridPane createBoardView(Board board, BorderPane root) {
         GridPane grid = new GridPane();
-        grid.setHgap(0);
-        grid.setVgap(0);
+        grid.setHgap(4);
+        grid.setVgap(4);
         grid.setAlignment(Pos.CENTER);
 
         for (int row = 0; row < 10; row++) {
@@ -459,7 +469,10 @@ public class App extends Application {
 
                 StackPane cell = new StackPane(label);
                 if (card != null) {
-                    cell.getChildren().add(Sprites.card(card, 1, 1));
+                    cell.getChildren().add(Sprites.card(card, 1, false));
+                }
+                else{
+                    cell.getChildren().add(Sprites.cardSprite(false,0,14,1));
                 }
 
                 cell.setOnMouseClicked(e -> {
@@ -511,7 +524,7 @@ public class App extends Application {
                     }
                 });
 
-                cell.setPrefSize(40, 60);
+                cell.setPrefSize(48, 64);
                 // cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
                 grid.add(cell, col, row);
 
@@ -546,7 +559,7 @@ public class App extends Application {
 
     private void removeLockedCardFromDeck() {
         currentPlayer.removeCardFromHand(lockedCardColIdx);
-        root.setBottom(createHandView());
+        createHandView();
         lockedCard = null;
         highlightCardInBoard(null);
     }
