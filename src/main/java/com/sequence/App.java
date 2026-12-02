@@ -13,10 +13,12 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
@@ -49,8 +51,32 @@ public class App extends Application {
 
     private boolean gameOver = false;
 
+    private Scene createStartPage(Stage stage) {
+        Label title = new Label("Smart Sequence");
+        title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold;");
+
+        Button startButton = new Button("Start");
+        startButton.setPrefWidth(160);
+        startButton.setOnAction(e -> startGame(stage));
+
+        Button quitButton = new Button("Quit");
+        quitButton.setPrefWidth(160);
+        quitButton.setOnAction(e -> stage.close());
+
+        VBox box = new VBox(29, title, startButton, quitButton);
+        box.setAlignment(Pos.CENTER);
+
+        return new Scene(box, 900, 720);
+    }
+
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage){
+        stage.setTitle("Smart Sequence");
+        stage.setScene(createStartPage(stage));
+        stage.show();
+    }
+
+    public void startGame(Stage stage) {
 
         board.createBoard();
         deck.generateDeck();
@@ -72,7 +98,7 @@ public class App extends Application {
 
         root.setCenter(createBoardView(board, root));
 
-        Scene primaryScene = new Scene(root, 1200, 600);
+        Scene primaryScene = new Scene(root, 900, 720);
         stage.setTitle("Smart Sequence");
         stage.setScene(primaryScene);
         stage.show();
