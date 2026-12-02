@@ -10,16 +10,19 @@ import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 /**
@@ -52,6 +55,8 @@ public class App extends Application {
     private String winnerTeamCode = null;
 
     private Stage stage;
+
+    private static final Font pixel_font = Font.loadFont(App.class.getResourceAsStream("fonts/LowresPixel-Regular.otf"), 16);
 
     private Scene createStartPage() {
         Label title = new Label("Smart Sequence");
@@ -122,8 +127,7 @@ public class App extends Application {
         }
 
         root.setCenter(createBoardView(board, root));
-
-        Scene primaryScene = new Scene(root, 900, 720);
+        Scene primaryScene = new Scene(root, 1100, 920);
         stage.setTitle("Smart Sequence");
         stage.setScene(primaryScene);
         stage.show();
@@ -191,7 +195,24 @@ public class App extends Application {
         isDeadCardSwapped = false;
         highlightCardInBoard(null);
 
-        root.setBottom(createHandView());
+        Label handLabel = new Label("Your Deck");
+        handLabel.setRotate(-90);
+        handLabel.setFont(Font.font(pixel_font.getFamily(), 36));
+
+        // double w = handLabel.prefWidth(-1);
+        // double h = handLabel.prefHeight(-1);
+        Group labelWrapper = new Group(handLabel);
+        // labelWrapper.setRotate(-90);
+        // labelWrapper.setMinSize(h,w);
+        // labelWrapper.setPrefSize(h,w);
+        // labelWrapper.setMaxSize(h,w);
+
+        HBox hbox = new HBox(0, labelWrapper, createHandView());
+        hbox.setAlignment(Pos.CENTER);
+        // HBox.setMargin(hbox, new Insets(0,100,0,0));
+        hbox.setTranslateX(-60);
+
+        root.setRight(hbox);
         createDeckView();
 
         playerName.setText("Player Name : " + currentPlayer.getName());
@@ -206,12 +227,23 @@ public class App extends Application {
     }
 
     private void createDeckView() {
-        Label label = new Label(deck.isDeckEmpty() ? "Empty" : "Draw");
-        StackPane cell = new StackPane(label);
+        // Label label = new Label(deck.isDeckEmpty() ? "Empty" : "Draw");
+        StackPane cell = new StackPane();
+
+        if (!deck.isDeckEmpty()) {
+            if (currentPlayer.getTeam().toString().equals("RED")) {
+                cell.getChildren().add(Sprites.cutDeck(48, 71, 1));
+            } else {
+                cell.getChildren().add(Sprites.cutDeck(49, 215, 1));
+            }
+        } else {
+            cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
+        }
+
         cell.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2 && isMarkerPlaced && !isCardDrawed && currentPlayer.getHand().size() < 6 && !deck.isDeckEmpty()) {
                 isCardDrawed = true;
-                label.setText(deck.isDeckEmpty() ? "Empty" : "Draw");
+                // label.setText(deck.isDeckEmpty() ? "Empty" : "Draw");
                 currentPlayer.addCardToHand(deck.draw());
                 nextTurn();
             }
@@ -219,9 +251,18 @@ public class App extends Application {
 
         cell.setPrefSize(60, 70);
         cell.setMaxSize(60, 70);
-        cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
-        BorderPane.setAlignment(cell, Pos.CENTER);
-        root.setLeft(cell);
+
+        Label drawLabel = new Label(deck.isDeckEmpty() ? "Deck is Empty" : "Draw");
+        drawLabel.setRotate(90);
+        drawLabel.setFont(Font.font(pixel_font.getFamily(), 36));
+
+        Group drawWrapper = new Group(drawLabel);
+        HBox hbox = new HBox(0, cell, drawWrapper);
+        hbox.setAlignment(Pos.CENTER);
+        hbox.setTranslateX(60);
+
+        // BorderPane.setAlignment(hbox, Pos.CENTER);
+        root.setLeft(hbox);
     }
 
     private void startTurnTimer() {
@@ -250,15 +291,17 @@ public class App extends Application {
 
     private GridPane createHandView() {
         GridPane grid = new GridPane();
-        grid.setHgap(4);
+        grid.setVgap(4);
+        // GridPane.setMargin(grid, new Insets(0, 100, 0, 0));
         grid.setAlignment(Pos.CENTER);
 
-        int col = 0;
+        int row = 0;
         for (Card card : currentPlayer.getHand()) {
             Label label = new Label(card.toString());
             StackPane stackPane = new StackPane(label);
             stackPane.setPrefSize(60, 70);
-            stackPane.setStyle("-fx-background-color: white; -fx-border-color: black;");
+            // stackPane.setStyle("-fx-background-color: white; -fx-border-color: black;");
+            stackPane.getChildren().add(Sprites.card(card, 1, 1));
 
             stackPane.setOnMouseClicked(e -> {
                 if (e.getClickCount() == 2 && !gameOver) {
@@ -266,13 +309,13 @@ public class App extends Application {
                     if (lockedCard != null) {
                         for (Node node : grid.getChildren()) {
                             StackPane sp = (StackPane) node;
-                            sp.setStyle("-fx-background-color: white; -fx-border-color: black;");
+                            // sp.setStyle("-fx-background-color: white; -fx-border-color: black;");
                         }
                     }
 
                     lockedCard = card;
-                    lockedCardColIdx = GridPane.getColumnIndex(stackPane);
-                    stackPane.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+                    lockedCardColIdx = GridPane.getRowIndex(stackPane);
+                    // stackPane.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
                     highlightCardInBoard(lockedCard);
                 }
                 if (e.getClickCount() == 3 && !isDeadCardSwapped) {
@@ -280,7 +323,7 @@ public class App extends Application {
                 }
             });
 
-            grid.add(stackPane, col++, 0);
+            grid.add(stackPane, 0, row++);
         }
 
         return grid;
@@ -291,7 +334,7 @@ public class App extends Application {
         GridPane grid = (GridPane) centerNode;
 
         for (Node node : grid.getChildren()) {
-            node.setStyle("-fx-background-color: white; -fx-border-color: black;");
+            // node.setStyle("-fx-background-color: white; -fx-border-color: black;");
             if (target == null) {
                 continue;
             }
@@ -405,8 +448,8 @@ public class App extends Application {
 
     private GridPane createBoardView(Board board, BorderPane root) {
         GridPane grid = new GridPane();
-        grid.setHgap(4);
-        grid.setVgap(4);
+        grid.setHgap(0);
+        grid.setVgap(0);
         grid.setAlignment(Pos.CENTER);
 
         for (int row = 0; row < 10; row++) {
@@ -415,6 +458,9 @@ public class App extends Application {
                 Label label = new Label(card == null ? "FREE" : card.toString());
 
                 StackPane cell = new StackPane(label);
+                if (card != null) {
+                    cell.getChildren().add(Sprites.card(card, 1, 1));
+                }
 
                 cell.setOnMouseClicked(e -> {
                     if (e.getClickCount() == 2 && lockedCard != null && !isMarkerPlaced && !gameOver) {
@@ -465,8 +511,8 @@ public class App extends Application {
                     }
                 });
 
-                cell.setPrefSize(60, 70);
-                cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
+                cell.setPrefSize(40, 60);
+                // cell.setStyle("-fx-background-color: white; -fx-border-color: black;");
                 grid.add(cell, col, row);
 
             }
