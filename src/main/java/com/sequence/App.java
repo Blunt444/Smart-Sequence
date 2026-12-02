@@ -12,7 +12,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
@@ -50,14 +49,17 @@ public class App extends Application {
     private Map<String, Integer> matches = new HashMap<>();
 
     private boolean gameOver = false;
+    private String winnerTeamCode = null;
 
-    private Scene createStartPage(Stage stage) {
+    private Stage stage;
+
+    private Scene createStartPage() {
         Label title = new Label("Smart Sequence");
         title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold;");
 
         Button startButton = new Button("Start");
         startButton.setPrefWidth(160);
-        startButton.setOnAction(e -> startGame(stage));
+        startButton.setOnAction(e -> startGame());
 
         Button quitButton = new Button("Quit");
         quitButton.setPrefWidth(160);
@@ -70,18 +72,41 @@ public class App extends Application {
     }
 
     @Override
-    public void start(Stage stage){
+    public void start(Stage stage) {
+        this.stage = stage;
         stage.setTitle("Smart Sequence");
-        stage.setScene(createStartPage(stage));
+        stage.setScene(createStartPage());
         stage.show();
     }
 
-    public void startGame(Stage stage) {
+    public void gameOverPage() {
+        Label gameOver = new Label("Team " + winnerTeamCode + " won!");
+
+        Button retryButton = new Button("Play again!");
+        retryButton.setPrefWidth(160);
+        retryButton.setOnAction(e -> startGame());
+
+        Button mainMenuButton = new Button("Main Menu");
+        mainMenuButton.setPrefWidth(160);
+        mainMenuButton.setOnAction(e -> stage.setScene(createStartPage()));
+
+        VBox vbox = new VBox(29, gameOver, retryButton, mainMenuButton);
+        vbox.setAlignment(Pos.CENTER);
+
+        stage.setTitle("Smart Sequence");
+        stage.setScene(new Scene(vbox, 900, 720));
+        stage.show();
+
+    }
+
+    public void startGame() {
 
         board.createBoard();
         deck.generateDeck();
         players.clear();
         gameOver = false;
+        iteration = 0;
+        winnerTeamCode = null;
 
         for (int i = 0; i < 4; i++) {
             Player player = new Player(String.valueOf(i + 1), i % 2 == 0 ? Player.Team.BLUE : Player.Team.RED);
@@ -267,16 +292,29 @@ public class App extends Application {
 
         for (Node node : grid.getChildren()) {
             node.setStyle("-fx-background-color: white; -fx-border-color: black;");
-            for (Node childNode : ((StackPane) node).getChildren()) {
-                if (childNode instanceof Label) {
-                    Label textLabel = (Label) childNode;
-                    if (target != null && textLabel.getText().equals(target.toString())) {
-                        node.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
-                    }
-                }
+            if (target == null) {
+                continue;
+            }
+
+            StackPane cell = (StackPane) node;
+
+            int r = GridPane.getRowIndex(cell);
+            int c = GridPane.getColumnIndex(cell);
+            String owner = board.getTeamCode(r, c);
+
+            Label label = (Label) cell.getChildren().get(0);
+            boolean empty = cell.getChildren().size() == 1;
+            boolean isFree = label.getText().equals("FREE");
+            boolean isEqual = label.getText().equals(target.toString());
+
+            if (isEqual && empty) {
+                cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+            } else if (target.isTwoEyed() && empty && !isFree) {
+                cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
+            } else if (target.isOneEyed() && owner != null && !owner.equals(currentPlayer.getTeam().toString()) && !isInLine(r, c, owner)) {
+                cell.setStyle("-fx-background-color: white; -fx-border-color: black; -fx-border-width: 4;");
             }
         }
-
     }
 
     private void checkForMatch(int row, int col, String teamCode) {
@@ -340,8 +378,10 @@ public class App extends Application {
         matches.put(teamCode, matches.getOrDefault(teamCode, 0) + amount);
         if (matches.getOrDefault(teamCode, 0) >= 2 && !gameOver) {
             gameOver = true;
+            winnerTeamCode = currentPlayer.getTeam().toString();
             stopTurnTimer();
-            new Alert(Alert.AlertType.INFORMATION, teamCode + " team wins!").show();
+            // new Alert(Alert.AlertType.INFORMATION, teamCode + " team wins!").show();
+            gameOverPage();
             System.out.println("Team Won " + teamCode);
         }
     }

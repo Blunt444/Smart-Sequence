@@ -12,6 +12,7 @@ public class Board {
     public void createBoard() {
         List<Card> cards = createCards();
         int pointer = 0;
+        cellStatus = new String[10][10];
 
         for (int row = 0; row < 10; row++) {
             for (int col = 0; col < 10; col++) {
@@ -21,7 +22,6 @@ public class Board {
                 board[row][col] = cards.get(pointer++);
             }
         }
-
     }
 
     public Card getCard(int row, int col) {

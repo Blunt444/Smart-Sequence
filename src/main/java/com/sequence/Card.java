@@ -27,6 +27,14 @@ public record Card(Rank rank, Suit suit) {
         return suit == Suit.HEARTS || suit == Suit.DIAMONDS;
     }
 
+    public boolean isTwoEyed(){
+        return rank == Rank.JACK && (suit == Suit.DIAMONDS || suit == Suit.CLUBS);
+    }
+
+    public boolean isOneEyed(){
+        return rank == Rank.JACK && (suit == Suit.HEARTS || suit == Suit.SPADES);
+    }
+
     @Override
     public String toString() {
         return rank.label + suit.symbol;

@@ -10,6 +10,8 @@ public class Deck {
 
     public void generateDeck() {
 
+        cards.clear();
+
         for (int copy = 0; copy < 2; copy++) {
             for (Card.Suit suit : Card.Suit.values()) {
                 for (Card.Rank rank : Card.Rank.values()) {
