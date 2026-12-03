@@ -21,6 +21,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
@@ -68,15 +69,11 @@ public class App extends Application {
 
     private Scene createStartPage() {
 
-        Label titleSmart = new Label("Smart");
-        titleSmart.setFont(Font.font(pixel_font.getFamily(), 48));
-
         Canvas redCard = Sprites.cardSprite(false, 4, 0, 1);
         redCard.setRotate(-90);
-        // redCard.setWidth(160);
+
         Canvas blueCard = Sprites.cardSprite(false, 4, 4, 1);
         blueCard.setRotate(-90);
-        // blueCard.setWidth(160);
 
         Group redWrapper = new Group(redCard);
         Group blueWrapper = new Group(blueCard);
@@ -104,26 +101,40 @@ public class App extends Application {
             }
         });
 
-        // hihlight when hovered is remaining
+        start.setOnMouseEntered(e -> {
+            blueCard.setEffect(dullEffect);
+        });
 
-        Label titleSequence = new Label("Sequence");
-        titleSequence.setFont(Font.font(pixel_font.getFamily(), 48));
+        start.setOnMouseExited(e -> {
+            blueCard.setEffect(null);
+        });
 
-        VBox title = new VBox(0, titleSmart, titleSequence);
+        quit.setOnMouseEntered(e -> {
+            redCard.setEffect(dullEffect);
+        });
+
+        quit.setOnMouseExited(e -> {
+            redCard.setEffect(null);
+        });
+
+        Label titleLabel = new Label("Smart Sequence");
+        titleLabel.setFont(Font.font(pixel_font.getFamily(), 72));
+
+        VBox title = new VBox(0, titleLabel);
         title.setAlignment(Pos.CENTER);
+        title.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        title.setMouseTransparent(true);
 
-        // Button startButton = new Button("Start");
-        // startButton.setFont(Font.font(pixel_font.getFamily(), 36));
-        // startButton.setPrefWidth(160);
-        // startButton.setOnAction(e -> startGame());
-        // Button quitButton = new Button("Quit");
-        // quitButton.setFont(Font.font(pixel_font.getFamily(), 36));
-        // quitButton.setPrefWidth(160);
-        // quitButton.setOnAction(e -> stage.close());
-        VBox box = new VBox(10, title, start, quit);
+        VBox box = new VBox(10, start, quit);
         box.setAlignment(Pos.CENTER);
+        box.setFillWidth(false);
+        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
-        return new Scene(box, 900, 720);
+        StackPane menu = new StackPane(box, title);
+        StackPane.setAlignment(title, Pos.TOP_CENTER);
+        StackPane.setMargin(title, new Insets(200, 0, 0, 0));
+
+        return new Scene(menu, 900, 720);
     }
 
     @Override
@@ -131,6 +142,7 @@ public class App extends Application {
         this.stage = stage;
         stage.setTitle("Smart Sequence");
         stage.setScene(createStartPage());
+        stage.setFullScreen(true);
         stage.show();
     }
 

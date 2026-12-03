@@ -39,3 +39,5 @@ mvn clean javafx:run
 2. Triple click on your hand view cards to swap a dead card.
 3. Double click on a board cell to place the selected card.
 4. Double click on the deck to draw a card after placing a card in the board.
+
+# Zine
