@@ -57,7 +57,7 @@ If Windows shows a "Windows protected your PC" warning, click **More info**, the
 4. Double click on the deck to draw a card after placing a chip on the board.
 
 # Zine
-![Smart Sequence zine](images/smartSequenceZine.jpeg)
+![Smart Sequence zine](images/SmartSequenceZine.jpeg)
 
 # LICENSE
 The code in this project is licensed under the [MIT License](LICENSE).
