@@ -58,3 +58,6 @@ If Windows shows a "Windows protected your PC" warning, click **More info**, the
 
 # Zine
 ![Smart Sequence zine](images/smartSequenceZine.jpeg)
+
+# LICENSE
+The code in this project is licensed under the [MIT License](LICENSE).
