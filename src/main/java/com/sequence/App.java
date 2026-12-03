@@ -14,7 +14,6 @@ import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.ImageView;
@@ -67,12 +66,12 @@ public class App extends Application {
         dullEffect.setSaturation(-0.35);
     }
 
-    private Scene createStartPage() {
+    private void createStartPage() {
 
-        Canvas redCard = Sprites.cardSprite(false, 4, 0, 1);
+        Canvas redCard = Sprites.cardSprite(4, 0, 70, 150);
         redCard.setRotate(-90);
 
-        Canvas blueCard = Sprites.cardSprite(false, 4, 4, 1);
+        Canvas blueCard = Sprites.cardSprite(4, 4, 70, 150);
         blueCard.setRotate(-90);
 
         Group redWrapper = new Group(redCard);
@@ -134,34 +133,99 @@ public class App extends Application {
         StackPane.setAlignment(title, Pos.TOP_CENTER);
         StackPane.setMargin(title, new Insets(200, 0, 0, 0));
 
-        return new Scene(menu, 900, 720);
+        stage.setTitle("Smart Sequence");
+        stage.setScene(new Scene(menu, 900, 720));
+        stage.setFullScreen(true);
+        stage.show();
     }
 
     @Override
     public void start(Stage stage) {
         this.stage = stage;
-        stage.setTitle("Smart Sequence");
-        stage.setScene(createStartPage());
-        stage.setFullScreen(true);
-        stage.show();
+        createStartPage();
+        // gameOverPage();
     }
 
     public void gameOverPage() {
-        Label gameOver = new Label("Team " + winnerTeamCode + " won!");
 
-        Button retryButton = new Button("Play again!");
-        retryButton.setPrefWidth(160);
-        retryButton.setOnAction(e -> startGame());
+        Label teamLabel = new Label("Team");
+        teamLabel.setFont(Font.font(pixel_font.getFamily(), 72));
+        Label wonLabel = new Label("Won!");
+        wonLabel.setFont(Font.font(pixel_font.getFamily(), 72));
 
-        Button mainMenuButton = new Button("Main Menu");
-        mainMenuButton.setPrefWidth(160);
-        mainMenuButton.setOnAction(e -> stage.setScene(createStartPage()));
+        ImageView teamChip;
+        if (winnerTeamCode != null && winnerTeamCode.equals("red")) {
+            teamChip = Sprites.cutChip(0, 18, 1);
+        } else {
+            teamChip = Sprites.cutChip(192, 18, 1);
+        }
 
-        VBox vbox = new VBox(29, gameOver, retryButton, mainMenuButton);
+        HBox gameOver = new HBox(40, teamLabel, teamChip, wonLabel);
+        gameOver.setAlignment(Pos.CENTER);
+        gameOver.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        gameOver.setMouseTransparent(true);
+
+        HBox.setMargin(teamChip, new Insets(10, 0, 0, 00));
+
+        Canvas redCard = Sprites.cardSprite(4, 0, 70, 150);
+        Canvas blueCard = Sprites.cardSprite(4, 4, 70, 150);
+
+        redCard.setRotate(-90);
+        blueCard.setRotate(-90);
+
+        Group redWrapper = new Group(redCard);
+        Group blueWrapper = new Group(blueCard);
+
+        Label retryLabel = new Label("Replay");
+        Label mainMenuLabel = new Label("Main Menu");
+
+        retryLabel.setFont(Font.font(pixel_font.getFamily(), 24));
+        mainMenuLabel.setFont(Font.font(pixel_font.getFamily(), 24));
+
+        StackPane retryButton = new StackPane();
+        StackPane mainMenuButton = new StackPane();
+
+        retryButton.getChildren().add(blueWrapper);
+        retryButton.getChildren().add(retryLabel);
+
+        mainMenuButton.getChildren().add(redWrapper);
+        mainMenuButton.getChildren().add(mainMenuLabel);
+
+        retryButton.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 1) {
+                startGame();
+            }
+        });
+        retryButton.setOnMouseEntered(e -> {
+            blueCard.setEffect(dullEffect);
+        });
+        retryButton.setOnMouseExited(e -> {
+            blueCard.setEffect(null);
+        });
+
+        mainMenuButton.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 1) {
+               createStartPage();
+            }
+        });
+        mainMenuButton.setOnMouseEntered(e -> {
+            redCard.setEffect(dullEffect);
+        });
+        mainMenuButton.setOnMouseExited(e -> {
+            redCard.setEffect(null);
+        });
+
+        VBox vbox = new VBox(10, retryButton, mainMenuButton);
         vbox.setAlignment(Pos.CENTER);
+        vbox.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+
+        StackPane page = new StackPane(vbox, gameOver);
+        StackPane.setAlignment(gameOver, Pos.TOP_CENTER);
+        StackPane.setMargin(gameOver, new Insets(200, 0, 0, 0));
 
         stage.setTitle("Smart Sequence");
-        stage.setScene(new Scene(vbox, 900, 720));
+        stage.setScene(new Scene(page, 900, 720));
+        stage.setFullScreen(true);
         stage.show();
 
     }
@@ -192,6 +256,7 @@ public class App extends Application {
         Scene primaryScene = new Scene(root, 1100, 920);
         stage.setTitle("Smart Sequence");
         stage.setScene(primaryScene);
+        stage.setFullScreen(true);
         stage.show();
 
         StackPane header = new StackPane();

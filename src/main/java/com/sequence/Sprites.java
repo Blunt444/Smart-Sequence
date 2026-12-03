@@ -18,21 +18,26 @@ public class Sprites {
     private static final int rows = (int) (cards.getHeight() / h);
 
     public static Canvas cardSprite(boolean highlight, int row, int col, int scale) {
-        // double dstW = (highlight ? 96 : w) * scale;
-        // double dstH = (highlight ? 128 : h) * scale;
 
         double dstW = w * scale;
         double dstH = h * scale;
 
         Canvas canvas = new Canvas(dstW, dstH);
-        // view.setViewport(new Rectangle2D(col * w * variant, row * h * variant, w, h));
-        // view.setFitWidth(w * scale);
-        // view.setFitHeight(h * scale);
-        // view.setSmooth(false);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setImageSmoothing(false);
         gc.drawImage(highlight ? highlightCards : cards, col * (highlight ? 96 : w), row * (highlight ? 128 : h), (highlight ? 96 : w), (highlight ? 128 : h), 0, 0, dstW, dstH);
 
+        return canvas;
+    }
+
+    public static Canvas cardSprite(int row, int col, int width, int height) {
+
+        Canvas canvas = new Canvas(width, height);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        gc.setImageSmoothing(false);
+        gc.drawImage(cards,
+                col * w, row * h, w, h,
+                0, 0, width, height);
         return canvas;
     }
 
